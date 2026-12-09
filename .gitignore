@@ -1,0 +1,10 @@
+# Dépendances et build
+node_modules/
+dist/
+
+# Captures de test
+tmp_mock/
+
+# Fichiers système
+.DS_Store
+*.local
