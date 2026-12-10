@@ -1,12 +1,21 @@
+/**
+ * Suivi.tsx — Suivi d’une commande.
+ *
+ * Affiche les quatre étapes, le détail des plats et la carte
+ * quand le client a partagé sa position.
+ */
 import { Link, useParams } from "react-router-dom";
 import { money, useStore, type Order } from "../store";
 
+/** Étapes affichées dans la frise, dans l’ordre. */
 const STEPS: Order["statut"][] = ["Confirmée", "En préparation", "En livraison", "Livrée"];
 
 export default function Suivi() {
   const { id } = useParams();
   const { session, orders } = useStore();
 
+  // Avec un id dans l’adresse, on affiche cette commande.
+  // Sans id, on prend la dernière commande du client connecté.
   const order = id
     ? orders.find((o) => o.id === id)
     : session?.type === "client"

@@ -1,14 +1,34 @@
+/**
+ * menu.ts — La carte du restaurant.
+ *
+ * Ce fichier est la seule source des plats et des prix.
+ * Il est lu par la carte client, le panier, le tableau de bord et le stock.
+ * Pour ajouter un plat : copiez un bloc et donnez-lui un `id` unique.
+ */
+
+/** Les trois catégories affichées sur la carte. */
 export type Category = "Entrées" | "Plats" | "Desserts et Boissons";
 
+/** Un plat de la carte. */
 export type MenuItem = {
+  /** Identifiant unique, stable : il sert de clé dans le panier et le stock. */
   id: string;
+  /** Nom affiché au client. */
   nom: string;
+  /** Description courte affichée sous le nom. */
   description: string;
+  /** Prix en francs CFA (un nombre entier). */
   prix: number;
+  /** Catégorie du plat : sert au filtre de la carte. */
   categorie: Category;
+  /** Stock de départ. Le gérant peut changer la valeur dans le tableau de bord. */
   stock: number;
 };
 
+/**
+ * En-têtes de catégories : nom, photo et sous-titre.
+ * Une image par catégorie, pas par plat.
+ */
 export const categories: { nom: Category; image: string; sousTitre: string }[] = [
   {
     nom: "Entrées",
@@ -18,7 +38,7 @@ export const categories: { nom: Category; image: string; sousTitre: string }[] =
   {
     nom: "Plats",
     image: "/images/plats.jpg",
-    sousTitre: "Les classiques du Baobab",
+    sousTitre: "Les spécialités camerounaises",
   },
   {
     nom: "Desserts et Boissons",
@@ -27,7 +47,9 @@ export const categories: { nom: Category; image: string; sousTitre: string }[] =
   },
 ];
 
+/** La carte complète, dans l’ordre d’affichage. */
 export const menu: MenuItem[] = [
+  // ---------- Entrées ----------
   {
     id: "accra",
     nom: "Accra de haricots",
@@ -52,46 +74,34 @@ export const menu: MenuItem[] = [
     categorie: "Entrées",
     stock: 25,
   },
-  {
-    id: "ndole",
-    nom: "Ndolé",
-    description: "Feuilles de ndolé, arachide, crevettes et plantains.",
-    prix: 3500,
-    categorie: "Plats",
-    stock: 30,
-  },
+
+  // ---------- Plats ----------
   {
     id: "poulet-dg",
     nom: "Poulet DG",
-    description: "Poulet sauté, plantains mûrs et légumes croquants.",
+    description: "Poulet sauté, plantains mûrs, carottes et haricots verts.",
     prix: 4000,
     categorie: "Plats",
     stock: 20,
   },
   {
-    id: "poisson",
-    nom: "Poisson braisé",
-    description: "Bar entier braisé, plantains frits et sauce tomate.",
-    prix: 4500,
-    categorie: "Plats",
-    stock: 15,
-  },
-  {
-    id: "eru",
-    nom: "Eru et water fufu",
-    description: "Feuilles d’eru à l’huile de palme et water fufu.",
-    prix: 2500,
+    id: "brochettes",
+    nom: "Brochettes de bœuf",
+    description: "Bœuf grillé en brochettes, frites dorées et salade fraîche.",
+    prix: 3000,
     categorie: "Plats",
     stock: 25,
   },
   {
-    id: "mbongo",
-    nom: "Mbongo tchap",
-    description: "Poulet épicé, sauce noire aux épices du terroir.",
-    prix: 3000,
+    id: "spaghetti",
+    nom: "Spaghetti sauté",
+    description: "Pâtes sautées, saucisse, bœuf, carottes et poivrons.",
+    prix: 2500,
     categorie: "Plats",
-    stock: 18,
+    stock: 30,
   },
+
+  // ---------- Desserts et Boissons ----------
   {
     id: "bissap",
     nom: "Jus de bissap",

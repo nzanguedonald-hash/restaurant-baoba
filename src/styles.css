@@ -1,4 +1,12 @@
+/**
+ * styles.css — Feuille de style de LE BAOBAB.
+ *
+ * Couleurs et polices sont définies une fois dans :root (variables CSS).
+ * Les règles sont rangées par écran, dans l’ordre des commentaires.
+ */
+
 :root {
+  /* Palette : terracotta, sable et ocre, proche des maquettes. */
   --bg: #fbf6ee;
   --surface: #ffffff;
   --surface-2: #f6ecdd;

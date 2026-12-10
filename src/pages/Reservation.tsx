@@ -1,8 +1,17 @@
+/**
+ * Reservation.tsx — Réservation d’une table.
+ *
+ * Le visiteur choisit le nombre de personnes, le jour et l’heure.
+ * Après validation, un ticket de confirmation s’affiche.
+ */
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore, type Reservation as ReservationType } from "../store";
 
+/** Heures de service proposées. */
 const HEURES = ["11:00", "12:00", "13:00", "14:00", "18:00", "19:00", "20:00", "21:00", "22:00"];
+// Date minimale du calendrier : aujourd’hui, au format AAAA-MM-JJ.
+// On utilise l’heure locale, sinon le jour peut être décalé.
 const today = new Date();
 const MIN_JOUR = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(
   today.getDate(),
@@ -14,6 +23,7 @@ export default function Reservation() {
   const [done, setDone] = useState<ReservationType | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  /** Vérifie le jour, puis enregistre la réservation dans le store. */
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -36,6 +46,7 @@ export default function Reservation() {
 
       <div className="container reservation-layout">
         <div className="card">
+          {/* Après validation : le ticket. Sinon : le formulaire. */}
           {done ? (
             <div className="success">
               <div className="success-icon">✓</div>

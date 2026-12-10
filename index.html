@@ -1,10 +1,16 @@
 <!doctype html>
+<!--
+  index.html — Page unique de l’application.
+  React remplit la <div id="root">. Le titre et les polices sont ici.
+-->
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <!-- Rend la page correcte sur téléphone. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LE BAOBAB — Réserver, commander, savourer</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Polices Google : Fraunces pour les titres, Inter pour le texte. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -13,6 +19,7 @@
     />
   </head>
   <body>
+    <!-- Point de montage de React. -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,12 +1,22 @@
+/**
+ * Admin.tsx — Tableau de bord du personnel.
+ *
+ * Deux rôles :
+ * - Gérant : voit les ventes et peut changer le stock.
+ * - Employé : voit les commandes et les réservations, mais pas les chiffres.
+ * Un visiteur sans session voit un message de connexion.
+ */
 import { Link } from "react-router-dom";
 import { menu } from "../data/menu";
 import { money, useStore, type Order } from "../store";
 
+/** Les statuts proposés dans la liste déroulante des commandes. */
 const STATUTS: Order["statut"][] = ["Confirmée", "En préparation", "En livraison", "Livrée"];
 
 export default function Admin() {
   const { session, orders, reservations, updateOrder, setStock, remainingStock, logout } = useStore();
 
+  // Sans session du personnel, on n’affiche pas le tableau de bord.
   if (session?.type !== "admin") {
     return (
       <div className="container section">
@@ -21,10 +31,13 @@ export default function Admin() {
     );
   }
 
+  // Le rôle décide des droits : le gérant voit les chiffres et modifie le stock.
   const isGerant = session.role === "Gérant";
   const today = new Date().toDateString();
   const isToday = (iso: string) => new Date(iso).toDateString() === today;
 
+  // Chiffres du haut de page : réservations du jour, commandes en cours,
+  // stock des plats et ventes du jour.
   const resaJour = reservations.filter((r) => r.jour && new Date(r.jour + "T12:00:00").toDateString() === today);
   const enCours = orders.filter((o) => o.statut !== "Livrée");
   const ventesJour = orders.filter((o) => isToday(o.date)).reduce((s, o) => s + o.total, 0);
@@ -32,6 +45,7 @@ export default function Admin() {
     .filter((m) => m.categorie === "Plats")
     .reduce((s, m) => s + remainingStock(m), 0);
 
+  // Top 5 des plats vendus : on additionne les quantités de toutes les commandes.
   const ventesParPlat = menu
     .map((m) => ({
       nom: m.nom,
@@ -184,12 +198,14 @@ export default function Admin() {
             <div className="bar-list">
               {menu.map((m) => {
                 const left = remainingStock(m);
+                // Largeur de la barre : part du stock restant (100 % au départ).
                 const ratio = Math.round((left / Math.max(m.stock, left, 1)) * 100);
                 return (
                   <div className="bar-row" key={m.id}>
                     <div className="bar-label">
                       <span>{m.nom}</span>
                       {isGerant ? (
+                        // Seul le gérant peut saisir une quantité ou en ajouter 10.
                         <div className="stock-control">
                           <label className="stock-edit">
                             <input

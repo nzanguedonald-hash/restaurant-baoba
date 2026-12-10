@@ -1,3 +1,10 @@
+/**
+ * Accueil.tsx — Page d’entrée.
+ *
+ * Présente le restaurant, puis donne trois accès : commander, réserver,
+ * créer un compte. Plus bas : le formulaire d’inscription, la connexion
+ * client et la connexion du personnel.
+ */
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useStore } from "../store";
@@ -7,13 +14,17 @@ export default function Accueil() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Le tableau de bord renvoie ici avec state.scroll = "admin"
+  // quand un visiteur veut se connecter : on fait défiler jusqu’au formulaire.
   useEffect(() => {
     if ((location.state as { scroll?: string } | null)?.scroll === "admin") {
       document.getElementById("admin")?.scrollIntoView({ behavior: "smooth" });
     }
   }, [location.state]);
 
+  // mode : formulaire affiché dans la carte de gauche (inscription ou connexion).
   const [mode, setMode] = useState<"inscription" | "connexion">("inscription");
+  // form : les champs du formulaire d’inscription.
   const [form, setForm] = useState({
     nom: "",
     prenom: "",
@@ -29,11 +40,13 @@ export default function Accueil() {
   const [admin, setAdmin] = useState({ nom: "", identifiant: "" });
   const [adminError, setAdminError] = useState<string | null>(null);
 
+  // set(key) renvoie une fonction qui met à jour un seul champ du formulaire.
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
+  /** Inscription : vérifie le pseudo (3 caractères minimum), puis crée le compte. */
   const handleInscription = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -49,6 +62,7 @@ export default function Accueil() {
     navigate("/carte");
   };
 
+  /** Connexion client : e-mail et pseudo. Le couple est vérifié dans le store. */
   const handleConnexion = (e: React.FormEvent) => {
     e.preventDefault();
     setConnexionError(null);
@@ -64,6 +78,7 @@ export default function Accueil() {
     navigate("/carte");
   };
 
+  /** Connexion du personnel : le rôle vient du compte reconnu. */
   const handleAdmin = (e: React.FormEvent) => {
     e.preventDefault();
     setAdminError(null);

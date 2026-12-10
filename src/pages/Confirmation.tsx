@@ -1,3 +1,10 @@
+/**
+ * Confirmation.tsx — Fin de commande.
+ *
+ * La commande est créée à l’arrivée sur la page (une seule fois),
+ * à partir du panier. La page affiche le récapitulatif, le temps d’attente,
+ * le partage de position et le choix du canal de confirmation.
+ */
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { money, useStore, type Order } from "../store";
@@ -8,6 +15,7 @@ export default function Confirmation() {
   const [canal, setCanal] = useState<"E-mail" | "SMS">("E-mail");
   const [sent, setSent] = useState(false);
   const [geoState, setGeoState] = useState<"idle" | "loading" | "ok" | "error">("idle");
+  // placed empêche de créer deux fois la commande (React peut rejouer l’effet).
   const placed = useRef(false);
 
   useEffect(() => {
@@ -25,6 +33,7 @@ export default function Confirmation() {
 
   const order: Order | undefined = orders.find((o) => o.id === orderId);
 
+  /** Demande la position au navigateur, puis l’enregistre sur la commande. */
   const shareLocation = () => {
     if (!order) return;
     if (!navigator.geolocation) {
@@ -44,6 +53,7 @@ export default function Confirmation() {
     );
   };
 
+  // Pas de commande : panier vide et aucune commande récente.
   if (!order) {
     return (
       <div className="container section">

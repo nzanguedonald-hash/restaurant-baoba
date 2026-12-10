@@ -1,3 +1,10 @@
+/**
+ * Carte.tsx — La carte du restaurant et le panier.
+ *
+ * La page affiche les plats par catégorie, avec un filtre.
+ * Chaque plat montre son stock restant et un bouton « Ajouter ».
+ * Le panier reste à droite (ou en bas sur mobile).
+ */
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { categories, menu, type Category } from "../data/menu";
@@ -8,6 +15,7 @@ export default function Carte() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<Category | "Tout">("Tout");
 
+  // Total du panier : on additionne prix × quantité de chaque ligne.
   const total = useMemo(
     () =>
       cart.reduce((sum, line) => {
@@ -17,8 +25,11 @@ export default function Carte() {
     [cart],
   );
   const count = cart.reduce((s, l) => s + l.qty, 0);
+  // Sans filtre, on affiche les trois catégories ; sinon une seule.
   const visibleCategories = filter === "Tout" ? categories : categories.filter((c) => c.nom === filter);
 
+  // Il faut un compte client pour commander.
+  // Sinon on fait défiler la page jusqu’au message d’inscription.
   const handleCommander = () => {
     if (!(session?.type === "client")) {
       document.getElementById("auth-needed")?.scrollIntoView({ behavior: "smooth" });
@@ -42,6 +53,7 @@ export default function Carte() {
       <div className="container menu-layout">
         <div>
           <div className="filter-bar">
+            {/* Filtre : « Tout » ou une catégorie. */}
             <button className={"pill" + (filter === "Tout" ? " active" : "")} onClick={() => setFilter("Tout")}>
               Tout
             </button>
@@ -69,7 +81,9 @@ export default function Carte() {
                   {menu
                     .filter((m) => m.categorie === c.nom)
                     .map((item) => {
+                      // Ligne du panier pour ce plat (absente s’il n’est pas choisi).
                       const line = cart.find((l) => l.id === item.id);
+                      // Stock réel : valeur du gérant, ou stock de base du menu.
                       const stock = remainingStock(item);
                       return (
                         <article className="dish" key={item.id}>
@@ -84,6 +98,7 @@ export default function Carte() {
                                 {stock === 0 ? "Épuisé" : `${stock} disponibles`}
                               </span>
                               {line ? (
+                                // Plat déjà au panier : on règle la quantité.
                                 <div className="stepper">
                                   <button onClick={() => setQty(item.id, line.qty - 1)} aria-label="Retirer un">
                                     −
@@ -170,6 +185,7 @@ export default function Carte() {
       </div>
 
       {count > 0 && (
+        // Barre fixe sur mobile : mène au panier.
         <button className="mobile-cart-bar" onClick={() => document.getElementById("panier")?.scrollIntoView({ behavior: "smooth" })}>
           <span>
             Voir ma commande ({count})

@@ -1,3 +1,10 @@
+/**
+ * App.tsx — Ossature de l’application.
+ *
+ * Contient l’en-tête, le pied de page et les routes.
+ * HashRouter est utilisé pour que les liens fonctionnent sans serveur web
+ * (le chemin vient après le #, par exemple /#/carte).
+ */
 import { useEffect } from "react";
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import Accueil from "./pages/Accueil";
@@ -8,6 +15,7 @@ import Suivi from "./pages/Suivi";
 import Admin from "./pages/Admin";
 import { useStore } from "./store";
 
+/** Remet la page en haut à chaque changement de route. */
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -16,6 +24,11 @@ function ScrollToTop() {
   return null;
 }
 
+/**
+ * En-tête commun : logo, navigation et panier.
+ * L’affichage change selon la session : client, personnel (gérant ou employé)
+ * ou visiteur non connecté.
+ */
 function Header() {
   const { session, cart, logout } = useStore();
   const cartCount = cart.reduce((s, l) => s + l.qty, 0);
@@ -75,6 +88,7 @@ function Header() {
   );
 }
 
+/** Pied de page commun : adresse, téléphone et horaires. */
 function Footer() {
   return (
     <footer className="footer">
@@ -96,6 +110,7 @@ function Footer() {
   );
 }
 
+/** Point d’entrée : fournit l’état, puis affiche l’en-tête, la page et le pied de page. */
 export default function App() {
   return (
     <HashRouter>
