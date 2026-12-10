@@ -18,6 +18,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { categories, menu, type Category } from "../data/menu";
 import { money, useStore } from "../store";
 
+/**
+ * Encode chaque partie d’un chemin d’image (espaces, accents…)
+ * pour que le navigateur trouve le fichier même si son nom contient des espaces.
+ */
+function encoderChemin(chemin: string): string {
+  return chemin.split("/").map(encodeURIComponent).join("/");
+}
+
 /** Le composant de la page « La carte ». */
 export default function Carte() {
   // On récupère la mémoire partagée de l’application (voir src/store.tsx).
@@ -97,7 +105,7 @@ export default function Carte() {
               <section key={c.nom} className="menu-section">
                 {/* En-tête de catégorie : petite image + titre + sous-titre. */}
                 <div className="menu-section-head">
-                  <img src={c.image} alt="" />
+                  <img src={encoderChemin(c.image)} alt="" />
                   <div>
                     <h2>{c.nom}</h2>
                     <p>{c.sousTitre}</p>
@@ -123,7 +131,7 @@ export default function Carte() {
                             `loading="lazy"` charge la photo au moment où on la voit.
                           */}
                           {item.image && (
-                            <img className="dish-img" src={item.image} alt={item.nom} loading="lazy" />
+                            <img className="dish-img" src={encoderChemin(item.image)} alt={item.nom} loading="lazy" />
                           )}
 
                           {/* Texte de la fiche : nom, prix, description, stock, bouton. */}

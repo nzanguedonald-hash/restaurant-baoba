@@ -401,6 +401,24 @@ p {
 /* ============================================================
    8. LE FILTRE ET LE PANIER
    ============================================================ */
+/* En-tête de catégorie avec sa bannière (comme dans la version React). */
+.entete-categorie {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 10px;
+}
+.entete-categorie img {
+  width: 60px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.entete-categorie h3 {
+  font-size: 20px;
+  margin: 0;
+}
+
 .filtres {
   display: flex;
   gap: 8px;

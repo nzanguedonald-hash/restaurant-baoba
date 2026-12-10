@@ -42,7 +42,8 @@ export type MenuItem = {
 
 /**
  * En-têtes de catégories : nom, photo et sous-titre.
- * Une image par catégorie (pas par plat).
+ * Une image par catégorie (pas par plat). Les bannières sont utilisées ici
+ * comme en-tête de chaque catégorie sur la carte.
  */
 export const categories: { nom: Category; image: string; sousTitre: string }[] = [
   {
@@ -72,7 +73,7 @@ export const menu: MenuItem[] = [
     prix: 1000,
     categorie: "Entrées",
     stock: 40,
-    // Pas de `image` ici : ce plat s’affiche sans photo.
+    image: "/images/BEIGNET HARICOT.jpg",
   },
   {
     id: "puff",
@@ -81,6 +82,7 @@ export const menu: MenuItem[] = [
     prix: 800,
     categorie: "Entrées",
     stock: 50,
+    image: "/images/Puff-Puffs-Delicious-African-Deep-Fried-Dough-1.jpg",
   },
   {
     id: "salade",
@@ -89,16 +91,15 @@ export const menu: MenuItem[] = [
     prix: 1500,
     categorie: "Entrées",
     stock: 25,
+    image: "/images/SALADE DE BAOBA.jpg",
   },
   {
     id: "brochettes",
     nom: "Brochettes de bœuf",
     description: "Bœuf grillé en brochettes, frites dorées et salade fraîche.",
     prix: 3000,
-    // Photo fournie par le restaurant (entrée).
     categorie: "Entrées",
     stock: 25,
-    // Le fichier est gardé tel quel dans public/images : aucune retouche.
     image: "/images/brochettes.jpg",
   },
 
@@ -110,7 +111,6 @@ export const menu: MenuItem[] = [
     prix: 4000,
     categorie: "Plats",
     stock: 20,
-    // Photo du poulet DG fournie par le restaurant.
     image: "/images/poulet-dg.jpg",
   },
   {
@@ -120,6 +120,25 @@ export const menu: MenuItem[] = [
     prix: 2500,
     categorie: "Plats",
     stock: 30,
+    image: "/images/spaghetti.jpg",
+  },
+  {
+    id: "couscous",
+    nom: "Couscous camerounais",
+    description: "Couscous de maïs, sauce gombo et viande.",
+    prix: 3500,
+    categorie: "Plats",
+    stock: 20,
+    image: "/images/couscous.jpg",
+  },
+  {
+    id: "eru",
+    nom: "Eru",
+    description: "Eru aux feuilles et au poisson fumé, servi avec water-fufu.",
+    prix: 3500,
+    categorie: "Plats",
+    stock: 20,
+    image: "/images/eru.jpg",
   },
 
   // ---------- Desserts et Boissons ----------
@@ -128,10 +147,8 @@ export const menu: MenuItem[] = [
     nom: "Jus de bissap",
     description: "Hibiscus infusé, menthe fraîche, bien glacé.",
     prix: 1000,
-    // Le bissap est une boisson : il est rangé dans « Desserts et Boissons ».
     categorie: "Desserts et Boissons",
     stock: 45,
-    // Photo en format portrait : elle reste entière, sans rognage.
     image: "/images/bissap.jpg",
   },
   {
@@ -141,6 +158,7 @@ export const menu: MenuItem[] = [
     prix: 1000,
     categorie: "Desserts et Boissons",
     stock: 40,
+    image: "/images/Jus-de-gingembre-un-allie-sante-au-quotidien.png",
   },
   {
     id: "gateau-baobab",
@@ -149,6 +167,7 @@ export const menu: MenuItem[] = [
     prix: 1500,
     categorie: "Desserts et Boissons",
     stock: 20,
+    image: "/images/GATEAU DE BAOBA.jpg",
   },
   {
     id: "smoothie",
@@ -157,5 +176,6 @@ export const menu: MenuItem[] = [
     prix: 1500,
     categorie: "Desserts et Boissons",
     stock: 30,
+    image: "/images/JUS DE MANGUE.jpg",
   },
 ];

@@ -249,52 +249,85 @@ function quantiteDansPanier(id) {
 function afficherPlats() {
   const boite = document.getElementById("liste-plats");
 
-  // On garde seulement les plats de la catégorie choisie.
-  const liste = PLATS.filter(function (plat) {
-    return filtreActif === "Tout" || plat.categorie === filtreActif;
+  // Les catégories à afficher : toutes si filtre « Tout », sinon une seule.
+  const categoriesAffichees =
+    filtreActif === "Tout"
+      ? ["Entrées", "Plats", "Desserts et Boissons"]
+      : [filtreActif];
+
+  // Les bannières utilisées comme en-tête de chaque catégorie.
+  const imagesCategories = {
+    "Entrées": "images/entrees.jpg",
+    "Plats": "images/plats.jpg",
+    "Desserts et Boissons": "images/desserts.jpg",
+  };
+
+  /** Fabrique le HTML d'une fiche de plat (photo, nom, prix, description, bouton). */
+  function htmlPlat(plat) {
+    const reste = etat.stock[plat.id] || 0;
+    const epuise = reste <= 0;
+    const dansPanier = quantiteDansPanier(plat.id);
+    // Le bouton se bloque si le stock est épuisé ou déjà entièrement pris dans le panier.
+    const desactive = epuise || dansPanier >= reste;
+
+    // La photo est ajoutée seulement si le plat en a une.
+    // On encode chaque partie du chemin (espaces, accents) pour que
+    // l'image s'affiche même si le nom du fichier contient des espaces.
+    const srcImage = plat.image
+      ? plat.image.split("/").map(encodeURIComponent).join("/")
+      : "";
+    const photo = srcImage
+      ? '<img class="photo-plat" src="' + srcImage + '" alt="' + plat.nom + '">'
+      : "";
+
+    return (
+      '<article class="plat">' +
+      photo +
+      '<div class="plat-titre"><h3>' + plat.nom + "</h3>" +
+      '<span class="prix">' + prix(plat.prix) + "</span></div>" +
+      '<p class="description">' + plat.description + "</p>" +
+      '<div class="plat-bas">' +
+      '<span class="etiquette' + (epuise ? " rupture" : "") + '">' +
+      (epuise ? "Épuisé" : reste + " disponibles") +
+      "</span>" +
+      '<button class="bouton bouton-principal" data-ajouter="' + plat.id + '"' +
+      (desactive ? " disabled" : "") + ">Ajouter</button>" +
+      "</div>" +
+      "</article>"
+    );
+  }
+
+  let html = "";
+  let nombreTotal = 0;
+
+  categoriesAffichees.forEach(function (cat) {
+    const platsCat = PLATS.filter(function (plat) {
+      return plat.categorie === cat;
+    });
+    if (platsCat.length === 0) {
+      return;
+    }
+    nombreTotal = nombreTotal + platsCat.length;
+
+    // En-tête de catégorie avec sa bannière (comme dans la version React).
+    const srcCat = imagesCategories[cat]
+      ? imagesCategories[cat].split("/").map(encodeURIComponent).join("/")
+      : "";
+    html += '<div class="entete-categorie">';
+    if (srcCat) {
+      html += '<img src="' + srcCat + '" alt="">';
+    }
+    html += "<h3>" + cat + "</h3></div>";
+
+    html += platsCat.map(htmlPlat).join("");
   });
 
-  if (liste.length === 0) {
+  if (nombreTotal === 0) {
     boite.innerHTML = '<p class="vide">Aucun plat dans cette catégorie.</p>';
     return;
   }
 
-  // On fabrique le HTML de chaque fiche, puis on colle tout avec join("").
-  boite.innerHTML = liste
-    .map(function (plat) {
-      const reste = etat.stock[plat.id] || 0;
-      const epuise = reste <= 0;
-      const dansPanier = quantiteDansPanier(plat.id);
-      // Le bouton se bloque si le stock est épuisé ou déjà entièrement pris dans le panier.
-      const desactive = epuise || dansPanier >= reste;
-
-      // La photo est ajoutée seulement si le plat en a une.
-      // On encode chaque partie du chemin (espaces, accents) pour que
-      // l'image s'affiche même si le nom du fichier contient des espaces.
-      const srcImage = plat.image
-        ? plat.image.split("/").map(encodeURIComponent).join("/")
-        : "";
-      const photo = srcImage
-        ? '<img class="photo-plat" src="' + srcImage + '" alt="' + plat.nom + '">'
-        : "";
-
-      return (
-        '<article class="plat">' +
-        photo +
-        '<div class="plat-titre"><h3>' + plat.nom + "</h3>" +
-        '<span class="prix">' + prix(plat.prix) + "</span></div>" +
-        '<p class="description">' + plat.description + "</p>" +
-        '<div class="plat-bas">' +
-        '<span class="etiquette' + (epuise ? " rupture" : "") + '">' +
-        (epuise ? "Épuisé" : reste + " disponibles") +
-        "</span>" +
-        '<button class="bouton bouton-principal" data-ajouter="' + plat.id + '"' +
-        (desactive ? " disabled" : "") + ">Ajouter</button>" +
-        "</div>" +
-        "</article>"
-      );
-    })
-    .join("");
+  boite.innerHTML = html;
 }
 
 /* ============================================================
