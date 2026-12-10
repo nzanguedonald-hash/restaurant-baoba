@@ -23,6 +23,8 @@ export type MenuItem = {
   categorie: Category;
   /** Stock de départ. Le gérant peut changer la valeur dans le tableau de bord. */
   stock: number;
+  /** Photo du plat (facultatif). Sans photo, la carte affiche seulement le texte. */
+  image?: string;
 };
 
 /**
@@ -74,6 +76,16 @@ export const menu: MenuItem[] = [
     categorie: "Entrées",
     stock: 25,
   },
+  {
+    id: "brochettes",
+    nom: "Brochettes de bœuf",
+    description: "Bœuf grillé en brochettes, frites dorées et salade fraîche.",
+    prix: 3000,
+    categorie: "Entrées",
+    stock: 25,
+    // Photo fournie par le restaurant : fichier gardé tel quel dans public/images.
+    image: "/images/brochettes.jpg",
+  },
 
   // ---------- Plats ----------
   {
@@ -83,14 +95,7 @@ export const menu: MenuItem[] = [
     prix: 4000,
     categorie: "Plats",
     stock: 20,
-  },
-  {
-    id: "brochettes",
-    nom: "Brochettes de bœuf",
-    description: "Bœuf grillé en brochettes, frites dorées et salade fraîche.",
-    prix: 3000,
-    categorie: "Plats",
-    stock: 25,
+    image: "/images/poulet-dg.jpg",
   },
   {
     id: "spaghetti",
@@ -109,6 +114,7 @@ export const menu: MenuItem[] = [
     prix: 1000,
     categorie: "Desserts et Boissons",
     stock: 45,
+    image: "/images/bissap.jpg",
   },
   {
     id: "gingembre",

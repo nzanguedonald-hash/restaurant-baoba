@@ -87,6 +87,8 @@ export default function Carte() {
                       const stock = remainingStock(item);
                       return (
                         <article className="dish" key={item.id}>
+                          {/* Photo du plat, seulement si le fichier existe. */}
+                          {item.image && <img className="dish-img" src={item.image} alt={item.nom} loading="lazy" />}
                           <div className="dish-body">
                             <div className="dish-top">
                               <h3>{item.nom}</h3>
