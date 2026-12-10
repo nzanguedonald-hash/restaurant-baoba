@@ -293,11 +293,16 @@ export default function Accueil() {
             <form onSubmit={handleAdmin} className="form">
               <label className="field">
                 <span>Nom</span>
+                {/*
+                  `placeholder` = le texte gris affiché quand le champ est vide.
+                  Il reste neutre : on n’écrit jamais un vrai nom du personnel ici,
+                  car cette page est publique.
+                */}
                 <input
                   required
                   value={admin.nom}
                   onChange={(e) => setAdmin((a) => ({ ...a, nom: e.target.value }))}
-                  placeholder="MBOM ALPHONSE"
+                  placeholder="Votre nom"
                 />
               </label>
               <label className="field">
