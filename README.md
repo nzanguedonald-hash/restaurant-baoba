@@ -124,6 +124,26 @@ Le fichier est rangé par écran, dans l'ordre : en-tête, boutons, accueil, car
 
 ---
 
+## 3 bis. La version simple (HTML + CSS + JavaScript)
+
+Le dossier **`version-simple/`** est une deuxième version du site, sans aucun outil à installer :
+
+```
+version-simple/
+├── index.html    Le contenu et les formulaires
+├── style.css     L'apparence
+├── app.js        Le panier, les commandes, la connexion, le stock
+└── images/       Les mêmes photos, non retouchées
+```
+
+Pour la voir : ouvrez `version-simple/index.html` dans un navigateur (double-clic).
+
+Elle fait les mêmes choses principales : carte avec filtre, panier, commande, réservation, connexion du personnel, tableau de bord, stock pour le gérant.
+
+Ces trois fichiers sont commentés en français, partie par partie, pour une personne débutante.
+
+Les données sont enregistrées dans le navigateur, sous la clé `baobab.simple.v1`.
+
 ## 4. Le parcours d'une commande, simplement
 
 1. Le client crée son compte sur la page d'accueil.

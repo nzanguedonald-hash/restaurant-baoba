@@ -1,0 +1,243 @@
+<!doctype html>
+<!--
+  index.html — La page du site LE BAOBAB, version simple.
+
+  Cette version n'utilise aucun outil à installer :
+  - le HTML décrit le contenu (les textes, les formulaires, les blocs) ;
+  - le CSS (style.css) décrit l'apparence ;
+  - le JavaScript (app.js) ajoute l'interactivité : panier, commandes, connexion.
+
+  Pour la voir : ouvrez ce fichier dans un navigateur (double-clic).
+  Tout tient dans une seule page : les sections s'affichent ou se cachent.
+-->
+<html lang="fr">
+  <head>
+    <!-- UTF-8 permet les accents (é, à, ç…). -->
+    <meta charset="utf-8" />
+    <!-- Cette ligne rend le site lisible sur téléphone. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LE BAOBAB — Restaurant camerounais à Douala</title>
+    <!-- On branche la feuille de style. -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!--
+      ============================================================
+      1. L'EN-TÊTE (le bandeau du haut)
+      Les boutons portent un attribut data-section : sa valeur est
+      le nom de la section à montrer. app.js lit cet attribut.
+      ============================================================
+    -->
+    <header class="entete">
+      <div class="largeur entete-interieur">
+        <a class="marque" href="#" data-section="accueil">
+          <span class="marque-logo">B</span>
+          <span>
+            <strong>LE BAOBAB</strong>
+            <small>Réserver · Commander · Savourer</small>
+          </span>
+        </a>
+
+        <nav class="menu-nav">
+          <button class="lien-nav" data-section="accueil">Accueil</button>
+          <button class="lien-nav" data-section="carte">La carte</button>
+          <button class="lien-nav" data-section="reservation">Réservation</button>
+          <button class="lien-nav" data-section="espace">Espace personnel</button>
+          <!-- Ce petit rond montre le nombre d'articles du panier. -->
+          <span class="pastille" id="pastille-panier">0</span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="largeur">
+      <!--
+        ============================================================
+        2. SECTION ACCUEIL
+        ============================================================
+      -->
+      <section id="accueil" class="section visible">
+        <div class="hero">
+          <p class="petit-titre">Restaurant camerounais · Douala</p>
+          <h1>Le goût du Cameroun, au pied du baobab.</h1>
+          <p class="hero-texte">
+            Réservez une table, commandez vos plats, et suivez votre livraison. Nos plats
+            arrivent chauds, préparés à la commande.
+          </p>
+          <div class="hero-boutons">
+            <button class="bouton bouton-principal" data-section="carte">
+              Voir la carte et commander
+            </button>
+            <button class="bouton bouton-clair" data-section="reservation">
+              Réserver une table
+            </button>
+          </div>
+        </div>
+
+        <!-- Trois cartes de présentation. -->
+        <div class="grille-3">
+          <article class="carte">
+            <p class="icone">🍲</p>
+            <h3>Commander</h3>
+            <p>Choisissez vos plats, ajoutez-les au panier, puis confirmez.</p>
+          </article>
+          <article class="carte">
+            <p class="icone">🪑</p>
+            <h3>Réserver</h3>
+            <p>Indiquez le jour, l'heure et le nombre de personnes.</p>
+          </article>
+          <article class="carte">
+            <p class="icone">🛵</p>
+            <h3>Suivre</h3>
+            <p>Votre commande passe par quatre étapes, jusqu'à la livraison.</p>
+          </article>
+        </div>
+      </section>
+
+      <!--
+        ============================================================
+        3. SECTION CARTE (les plats et le panier)
+        La liste des plats est fabriquée par app.js : on laisse juste
+        une boîte vide (#liste-plats). Le panier aussi (#contenu-panier).
+        ============================================================
+      -->
+      <section id="carte" class="section">
+        <h2 class="titre-section">La carte</h2>
+
+        <!-- Les boutons de filtre par catégorie. -->
+        <div class="filtres" id="filtres">
+          <button class="filtre actif" data-categorie="Tout">Tout</button>
+          <button class="filtre" data-categorie="Entrées">Entrées</button>
+          <button class="filtre" data-categorie="Plats">Plats</button>
+          <button class="filtre" data-categorie="Desserts et Boissons">Desserts et Boissons</button>
+        </div>
+
+        <div class="carte-et-panier">
+          <!-- Colonne de gauche : les plats. -->
+          <div id="liste-plats" class="liste-plats"></div>
+
+          <!-- Colonne de droite : le panier. -->
+          <aside class="carte panier">
+            <h3>Mon panier</h3>
+            <div id="contenu-panier"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!--
+        ============================================================
+        4. SECTION RÉSERVATION
+        ============================================================
+      -->
+      <section id="reservation" class="section">
+        <h2 class="titre-section">Réserver une table</h2>
+
+        <div class="carte-et-panier">
+          <form class="carte formulaire" id="form-reservation">
+            <label>
+              Votre nom
+              <input type="text" id="resa-nom" required placeholder="Ex. Christine Bwalle" />
+            </label>
+            <label>
+              Téléphone
+              <input type="tel" id="resa-telephone" required placeholder="+237 6 99 00 12 34" />
+            </label>
+            <label>
+              Nombre de personnes
+              <input type="number" id="resa-personnes" min="1" max="20" value="2" required />
+            </label>
+            <label>
+              Jour
+              <input type="date" id="resa-date" required />
+            </label>
+            <label>
+              Heure
+              <input type="time" id="resa-heure" value="19:00" required />
+            </label>
+            <p class="erreur" id="erreur-reservation"></p>
+            <button type="submit" class="bouton bouton-principal">Réserver</button>
+          </form>
+
+          <!-- Ici s'affiche le ticket de réservation. -->
+          <div class="carte" id="ticket-reservation">
+            <p class="vide">Votre réservation s'affichera ici.</p>
+          </div>
+        </div>
+      </section>
+
+      <!--
+        ============================================================
+        5. SECTION ESPACE PERSONNEL
+        - Si personne n'est connecté : le formulaire de connexion.
+        - Si le personnel est connecté : le tableau de bord.
+        ============================================================
+      -->
+      <section id="espace" class="section">
+        <h2 class="titre-section">Espace personnel</h2>
+
+        <!-- Formulaire de connexion. id="zone-connexion" -->
+        <div class="carte formulaire" id="zone-connexion">
+          <p class="titre-formulaire">Connexion du personnel</p>
+          <p class="note">Réservé au personnel du restaurant.</p>
+
+          <label>
+            Nom
+            <input type="text" id="connexion-nom" required placeholder="Votre nom" />
+          </label>
+          <label>
+            Identifiant
+            <input type="password" id="connexion-code" required placeholder="••••••••" />
+          </label>
+          <p class="erreur" id="erreur-connexion"></p>
+          <button class="bouton bouton-sombre" id="bouton-connexion">Entrer</button>
+        </div>
+
+        <!-- Tableau de bord : caché tant que personne n'est connecté. -->
+        <div id="zone-tableau-bord" class="cache">
+          <div class="barre-role">
+            <span id="role-affiche">—</span>
+            <button class="bouton bouton-clair" id="bouton-deconnexion">Déconnexion</button>
+          </div>
+
+          <!-- Les commandes reçues. -->
+          <h3>Commandes</h3>
+          <div id="liste-commandes"></div>
+
+          <!-- Les réservations reçues. -->
+          <h3>Réservations</h3>
+          <div id="liste-reservations"></div>
+
+          <!-- Le stock : réservé au gérant (caché pour l'employé). -->
+          <div id="zone-stock">
+            <h3>Stock</h3>
+            <div id="liste-stock"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!--
+      ============================================================
+      6. LE PIED DE PAGE
+      ============================================================
+    -->
+    <footer class="pied">
+      <div class="largeur pied-interieur">
+        <div>
+          <strong>LE BAOBAB</strong>
+          <p>Restaurant camerounais · Douala</p>
+        </div>
+        <div>
+          <p>Rue du Marché, Akwa — Douala</p>
+          <p>+237 6 99 00 12 34</p>
+        </div>
+        <div>
+          <p>Tous les jours : 10h — 23h</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Le script vient à la fin : le HTML existe déjà quand il s'exécute. -->
+    <script src="app.js"></script>
+  </body>
+</html>
