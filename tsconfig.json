@@ -1,21 +1,39 @@
 {
+  // tsconfig.json — Réglages de TypeScript (l’outil qui vérifie le code).
+  // Les commentaires sont autorisés dans ce fichier (format JSONC).
   "compilerOptions": {
+    // Version de JavaScript produite en sortie.
     "target": "ES2020",
+    // Respecte la façon dont les classes sont écrites dans les navigateurs modernes.
     "useDefineForClassFields": true,
+    // Bibliothèques connues : le langage, la page web (DOM) et ses listes.
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    // Les `import` gardent la même forme que dans le code source (modules ES).
     "module": "ESNext",
+    // Ne vérifie pas les types des bibliothèques installées : la vérification est plus rapide.
     "skipLibCheck": true,
+    // Trouve les fichiers importés comme le fait Vite (sans extension obligatoire).
     "moduleResolution": "bundler",
+    // Autorise les import qui finissent par « .ts » / « .tsx ».
     "allowImportingTsExtensions": true,
+    // Autorise l’import de fichiers .json.
     "resolveJsonModule": true,
+    // Chaque fichier doit pouvoir être compilé seul (règle imposée par Vite).
     "isolatedModules": true,
+    // TypeScript vérifie seulement : il n’écrit aucun fichier (Vite s’occupe de la sortie).
     "noEmit": true,
+    // Transforme le JSX automatiquement (pas besoin d’importer React partout).
     "jsx": "react-jsx",
+    // Mode strict : TypeScript signale plus d’erreurs possibles (recommandé).
     "strict": true,
+    // Erreur si une variable ou un paramètre n’est jamais utilisé.
     "noUnusedLocals": true,
     "noUnusedParameters": true,
+    // Erreur si un `switch` laisse passer un cas au suivant.
     "noFallthroughCasesInSwitch": true,
+    // Ajoute les types fournis par Vite (imports de fichiers, variables d’environnement).
     "types": ["vite/client"]
   },
+  // Fichiers et dossiers vérifiés par TypeScript.
   "include": ["src", "vite.config.ts"]
 }

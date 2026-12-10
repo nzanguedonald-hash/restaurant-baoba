@@ -1,10 +1,23 @@
 /**
- * styles.css — Feuille de style de LE BAOBAB.
+ * styles.css — La feuille de style de LE BAOBAB (l’apparence du site).
  *
- * Couleurs et polices sont définies une fois dans :root (variables CSS).
- * Les règles sont rangées par écran, dans l’ordre des commentaires.
+ * Comment lire du CSS quand on débute :
+ * - `.truc { ... }` cible les éléments qui ont class="truc" dans le HTML.
+ * - `propriete: valeur;` décrit un réglage (couleur, taille, espace…).
+ * - L’ordre compte : une règle écrite plus bas gagne en cas de conflit.
+ * - Les commentaires CSS s’écrivent entre slash-étoile et étoile-slash.
+ *
+ * Les couleurs et les polices sont définies une seule fois dans `:root`
+ * (des « variables CSS »). Changer une valeur là-bas change tout le site.
+ * Le fichier est rangé par écran, dans l’ordre des titres de sections.
  */
 
+/*
+ * :root = la racine du document (la balise html).
+ * Les valeurs écrites ici deviennent des variables réutilisables :
+ *   color: var(--ink);  →  color: #2b2018;
+ * Avantage : une seule modification suffit pour tout le site.
+ */
 :root {
   /* Palette : terracotta, sable et ocre, proche des maquettes. */
   --bg: #fbf6ee;
@@ -26,14 +39,24 @@
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+/*
+ * `*` = tous les éléments.
+ * box-sizing: border-box inclut les bordures et les marges intérieures
+ * dans la largeur : les calculs de taille deviennent simples.
+ */
 * {
   box-sizing: border-box;
 }
 
+/* Défilement doux quand on clique sur un lien qui mène plus bas dans la page. */
 html {
   scroll-behavior: smooth;
 }
 
+/*
+ * body = le corps de la page : le fond, le texte et la police de base.
+ * Tous les éléments héritent de ces réglages.
+ */
 body {
   margin: 0;
   background: var(--bg);
@@ -76,6 +99,11 @@ select {
   color: inherit;
 }
 
+/*
+ * `.container` centre le contenu : 1160 px de large au maximum,
+ * et 20 px de marge de chaque côté sur un petit écran.
+ * `margin: 0 auto` = pas de marge en haut ni en bas, et centrage horizontal.
+ */
 .container {
   width: min(1160px, calc(100% - 40px));
   margin: 0 auto;
@@ -87,6 +115,11 @@ select {
 }
 
 /* ---------- Header ---------- */
+
+/*
+ * En-tête collant : `position: sticky` le garde visible en haut de la fenêtre
+ * quand on fait défiler la page. `z-index: 40` le place au-dessus du contenu.
+ */
 .header {
   position: sticky;
   top: 0;
@@ -96,6 +129,11 @@ select {
   border-bottom: 1px solid var(--line);
 }
 
+/*
+ * `display: flex` range les enfants sur une ligne.
+ * `justify-content: space-between` pousse le logo à gauche et le menu à droite.
+ * `align-items: center` aligne tout au milieu en hauteur.
+ */
 .header-inner {
   display: flex;
   align-items: center;
@@ -206,6 +244,13 @@ select {
 }
 
 /* ---------- Buttons ---------- */
+
+/*
+ * `.btn` = le bouton de base, utilisé par tous les boutons du site.
+ * `transition` rend les changements (couleur, déplacement) progressifs.
+ * `:hover` s’applique quand la souris passe dessus ; `:disabled` quand
+ * le bouton est inactif.
+ */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -304,7 +349,13 @@ select {
   margin-left: 6px;
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero (grande image d’accueil) ---------- */
+
+/*
+ * Astuce : l’image de fond est posée en absolu derrière le texte.
+ * `position: relative` sur .hero sert de repère ; `inset: 0` étire le fond
+ * jusqu’aux quatre bords ; `z-index: -2` l’envoie derrière le texte.
+ */
 .hero {
   position: relative;
   color: #fdf6e9;
@@ -396,6 +447,11 @@ select {
   margin-bottom: 26px;
 }
 
+/*
+ * `display: grid` place les enfants en grille.
+ * `repeat(3, 1fr)` = trois colonnes de même largeur (1fr = une part égale).
+ * `gap: 20px` = 20 px d’espace entre les cases.
+ */
 .choice-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -595,22 +651,11 @@ select {
   color: #ffd9d0;
 }
 
-.demo-box {
-  margin-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  padding-top: 16px;
-  font-size: 0.78rem;
-  color: rgba(253, 246, 233, 0.7);
-}
-
-.demo-box strong {
-  display: block;
-  color: var(--ocre);
-  margin-bottom: 6px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  font-size: 0.7rem;
-}
+/*
+ * Le bloc « Comptes de démonstration » a été retiré de la page d’accueil :
+ * il montrait les vrais identifiants du personnel à tous les visiteurs.
+ * Les identifiants sont maintenant seulement dans README.md.
+ */
 
 .alert {
   border-radius: 10px;
@@ -674,6 +719,10 @@ select {
 }
 
 /* ---------- Carte ---------- */
+/*
+ * Mise en page de la carte : la liste des plats prend toute la place restante
+ * (`1fr`) et le panier garde 350 px de large.
+ */
 .menu-layout {
   display: grid;
   grid-template-columns: 1fr 350px;
@@ -737,6 +786,7 @@ select {
   font-size: 0.86rem;
 }
 
+/* Grille des plats : deux fiches par ligne. */
 .dish-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -757,17 +807,29 @@ select {
 }
 
 /*
- * Photo d’un plat : même cadre pour toutes les images.
- * « contain » garde la photo entière, même en format portrait : on ne rogne rien.
+ * Photo d’un plat.
+ *
+ * Explication pour une personne débutante :
+ * - `width: auto` et `height: auto` : la photo garde sa forme d’origine
+ *   (carrée, en portrait ou en paysage). On n’impose pas de cadre carré.
+ * - `max-width: 100%` : la photo ne dépasse jamais la largeur de la carte.
+ * - `max-height: 380px` : une photo très haute (le jus de bissap, par exemple)
+ *   est réduite en hauteur, mais entièrement, sans être coupée.
+ * - `margin: 0 auto 14px` : la photo est centrée, avec un petit espace en dessous.
+ * - `box-shadow` : une ombre douce détache la photo du fond de la fiche.
+ *
+ * Résultat : aucune image n’est rognée, et il n’y a plus de grandes bandes
+ * vides autour du bissap, puisque le cadre suit la forme réelle de la photo.
  */
 .dish-img {
-  width: 100%;
-  height: 220px;
-  object-fit: contain;
-  background: #f6efe6;
-  border-radius: 10px;
-  margin-bottom: 12px;
   display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 380px;
+  border-radius: 10px;
+  margin: 0 auto 14px;
+  box-shadow: 0 6px 18px rgba(67, 40, 20, 0.12);
 }
 
 .dish-body {
@@ -853,7 +915,12 @@ select {
   font-weight: 600;
 }
 
-/* ---------- Cart ---------- */
+/* ---------- Cart (panier) ---------- */
+
+/*
+ * Le panier reste visible : `position: sticky` le colle à 96 px du haut
+ * quand on fait défiler la liste des plats.
+ */
 .cart {
   position: sticky;
   top: 96px;
@@ -1421,6 +1488,12 @@ select {
   overflow-x: auto;
 }
 
+/*
+ * Tableaux du tableau de bord.
+ * `border-collapse: collapse` colle les bordures des cellules entre elles.
+ * `.table-wrap` (au-dessus) ajoute un défilement horizontal si le tableau
+ * est plus large que l’écran.
+ */
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -1584,7 +1657,13 @@ select {
   color: rgba(253, 246, 233, 0.45);
 }
 
-/* ---------- Responsive ---------- */
+/* ---------- Responsive (adaptation aux petits écrans) ---------- */
+
+/*
+ * `@media (max-width: 1000px)` : ces règles ne s’appliquent que si la fenêtre
+ * fait 1000 px de large ou moins. Elles rangent tout en une seule colonne,
+ * pour les tablettes et les téléphones.
+ */
 @media (max-width: 1000px) {
   .choice-grid {
     grid-template-columns: 1fr;

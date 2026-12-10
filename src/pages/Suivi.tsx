@@ -1,16 +1,23 @@
 /**
- * Suivi.tsx — Suivi d’une commande.
+ * Suivi.tsx — Le suivi d’une commande.
  *
- * Affiche les quatre étapes, le détail des plats et la carte
- * quand le client a partagé sa position.
+ * Affiche les quatre étapes de la commande, le détail des plats,
+ * et une carte quand le client a partagé sa position.
+ *
+ * Rappels pour une personne débutante :
+ * - `useParams()` lit la partie variable de l’adresse : dans /suivi/CMD-1042,
+ *   `id` vaut « CMD-1042 » (voir la route dans App.tsx).
+ * - `indexOf` donne la position d’un élément dans une liste (0 pour le premier).
  */
 import { Link, useParams } from "react-router-dom";
 import { money, useStore, type Order } from "../store";
 
-/** Étapes affichées dans la frise, dans l’ordre. */
+/** Les étapes affichées dans la frise, dans l’ordre. */
 const STEPS: Order["statut"][] = ["Confirmée", "En préparation", "En livraison", "Livrée"];
 
+/** Le composant de la page « Suivi ». */
 export default function Suivi() {
+  // `id` vient de l’adresse ; il peut être absent (route /suivi).
   const { id } = useParams();
   const { session, orders } = useStore();
 
@@ -22,6 +29,7 @@ export default function Suivi() {
       ? orders.find((o) => o.client === session.pseudo)
       : undefined;
 
+  // Aucune commande trouvée : message d’aide.
   if (!order) {
     return (
       <div className="container section">
@@ -36,6 +44,7 @@ export default function Suivi() {
     );
   }
 
+  // Numéro de l’étape en cours : les étapes avant elle sont cochées.
   const current = STEPS.indexOf(order.statut);
   const position = order.position;
 
@@ -56,10 +65,12 @@ export default function Suivi() {
           <h2 className="panel-title">Progression</h2>
           <ol className="timeline">
             {STEPS.map((step, i) => (
+              // `i <= current` : l’étape est faite (ou en cours) → style « done ».
               <li key={step} className={i <= current ? "done" : ""}>
                 <span className="timeline-dot">{i <= current ? "✓" : i + 1}</span>
                 <div>
                   <strong>{step}</strong>
+                  {/* Une phrase différente selon l’étape. */}
                   <span>
                     {step === "Confirmée" && "Le restaurant a reçu votre commande."}
                     {step === "En préparation" && "Vos plats sont en cuisine."}
@@ -89,6 +100,7 @@ export default function Suivi() {
           </div>
         </div>
 
+        {/* Colonne de droite : la carte, si la position a été partagée. */}
         <aside className="card">
           <h3>Ma position</h3>
           {position ? (
@@ -96,6 +108,7 @@ export default function Suivi() {
               <p className="muted">
                 Position partagée : {position.lat.toFixed(4)}, {position.lon.toFixed(4)}
               </p>
+              {/* Carte OpenStreetMap : une simple adresse web affichée dans un cadre. */}
               <iframe
                 title="Carte de livraison"
                 className="map"

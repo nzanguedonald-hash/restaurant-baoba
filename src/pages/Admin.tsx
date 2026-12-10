@@ -1,10 +1,16 @@
 /**
- * Admin.tsx — Tableau de bord du personnel.
+ * Admin.tsx — Le tableau de bord du personnel.
  *
  * Deux rôles :
  * - Gérant : voit les ventes et peut changer le stock.
  * - Employé : voit les commandes et les réservations, mais pas les chiffres.
  * Un visiteur sans session voit un message de connexion.
+ *
+ * Rappels pour une personne débutante :
+ * - `filter` garde seulement les éléments qui remplissent une condition.
+ * - `map` transforme chaque élément d’une liste (ici, chaque commande devient une ligne de tableau).
+ * - `reduce` additionne (par exemple le total des ventes).
+ * - `sort` range une liste ; `slice(0, 5)` garde les cinq premiers éléments.
  */
 import { Link } from "react-router-dom";
 import { menu } from "../data/menu";
@@ -13,6 +19,7 @@ import { money, useStore, type Order } from "../store";
 /** Les statuts proposés dans la liste déroulante des commandes. */
 const STATUTS: Order["statut"][] = ["Confirmée", "En préparation", "En livraison", "Livrée"];
 
+/** Le composant de la page « Tableau de bord ». */
 export default function Admin() {
   const { session, orders, reservations, updateOrder, setStock, remainingStock, logout } = useStore();
 
@@ -23,6 +30,7 @@ export default function Admin() {
         <div className="card empty-state">
           <h1>Accès administrateur</h1>
           <p>Connectez-vous avec un compte du personnel pour voir le tableau de bord.</p>
+          {/* `state={{ scroll: "admin" }}` demande à l’accueil de défiler jusqu’au formulaire. */}
           <Link to="/" state={{ scroll: "admin" }} className="btn btn-dark">
             Se connecter
           </Link>
@@ -33,17 +41,21 @@ export default function Admin() {
 
   // Le rôle décide des droits : le gérant voit les chiffres et modifie le stock.
   const isGerant = session.role === "Gérant";
+
+  // `toDateString()` donne la date sans l’heure : deux dates du même jour
+  // produisent donc le même texte.
   const today = new Date().toDateString();
   const isToday = (iso: string) => new Date(iso).toDateString() === today;
 
-  // Chiffres du haut de page : réservations du jour, commandes en cours,
-  // stock des plats et ventes du jour.
+  // Chiffres du haut de page.
+  // Réservations du jour : on ajoute « T12:00:00 » pour éviter les décalages d’heure.
   const resaJour = reservations.filter((r) => r.jour && new Date(r.jour + "T12:00:00").toDateString() === today);
+  // Commandes qui ne sont pas encore livrées.
   const enCours = orders.filter((o) => o.statut !== "Livrée");
+  // Somme des commandes du jour.
   const ventesJour = orders.filter((o) => isToday(o.date)).reduce((s, o) => s + o.total, 0);
-  const platsStock = menu
-    .filter((m) => m.categorie === "Plats")
-    .reduce((s, m) => s + remainingStock(m), 0);
+  // Somme du stock restant pour les plats (catégorie « Plats »).
+  const platsStock = menu.filter((m) => m.categorie === "Plats").reduce((s, m) => s + remainingStock(m), 0);
 
   // Top 5 des plats vendus : on additionne les quantités de toutes les commandes.
   const ventesParPlat = menu
@@ -51,9 +63,10 @@ export default function Admin() {
       nom: m.nom,
       qty: orders.flatMap((o) => o.items).filter((i) => i.id === m.id).reduce((s, i) => s + i.qty, 0),
     }))
-    .filter((x) => x.qty > 0)
-    .sort((a, b) => b.qty - a.qty)
-    .slice(0, 5);
+    .filter((x) => x.qty > 0) // On garde seulement les plats vendus.
+    .sort((a, b) => b.qty - a.qty) // Du plus vendu au moins vendu.
+    .slice(0, 5); // Les cinq premiers.
+  // Plus grande vente : elle sert à calculer la longueur des barres (100 %).
   const maxVente = Math.max(1, ...ventesParPlat.map((v) => v.qty));
 
   return (
@@ -74,6 +87,7 @@ export default function Admin() {
       </section>
 
       <div className="container section">
+        {/* Quatre cartes de chiffres. */}
         <div className="stat-grid">
           <div className="stat-card">
             <span className="stat-label">Réservations du jour</span>
@@ -87,6 +101,7 @@ export default function Admin() {
           </div>
           <div className="stat-card">
             <span className="stat-label">Stock plats restants</span>
+            {/* Un employé voit un tiret à la place du chiffre. */}
             <strong className="stat-value">{isGerant ? platsStock : "—"}</strong>
             <span className="stat-hint">{isGerant ? "Toutes catégories de plats" : "Accès réservé au gérant"}</span>
           </div>
@@ -100,6 +115,7 @@ export default function Admin() {
         </div>
 
         <div className="admin-grid">
+          {/* Tableau des commandes. */}
           <div className="panel">
             <div className="panel-head">
               <h2>Commandes</h2>
@@ -124,14 +140,14 @@ export default function Admin() {
                       <tr key={o.id}>
                         <td>
                           <strong>{o.id}</strong>
-                          <div className="cell-sub">
-                            {o.items.reduce((s, i) => s + i.qty, 0)} article(s)
-                          </div>
+                          <div className="cell-sub">{o.items.reduce((s, i) => s + i.qty, 0)} article(s)</div>
                         </td>
                         <td>{o.client}</td>
+                        {/* L’heure seule, au format 24 h. */}
                         <td>{new Date(o.date).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</td>
                         <td>{money(o.total)}</td>
                         <td>
+                          {/* Changer la liste déroulante met à jour le statut. */}
                           <select
                             className="status-select"
                             value={o.statut}
@@ -152,6 +168,7 @@ export default function Admin() {
             )}
           </div>
 
+          {/* Tableau des réservations. */}
           <div className="panel">
             <div className="panel-head">
               <h2>Réservations</h2>
@@ -190,6 +207,7 @@ export default function Admin() {
         </div>
 
         <div className="admin-grid">
+          {/* Stock de tous les plats. */}
           <div className="panel">
             <div className="panel-head">
               <h2>Stock</h2>
@@ -205,7 +223,7 @@ export default function Admin() {
                     <div className="bar-label">
                       <span>{m.nom}</span>
                       {isGerant ? (
-                        // Seul le gérant peut saisir une quantité ou en ajouter 10.
+                        // Seul le gérant peut saisir une quantité ou ajouter 10.
                         <div className="stock-control">
                           <label className="stock-edit">
                             <input
@@ -219,18 +237,17 @@ export default function Admin() {
                             />
                             <span>en stock</span>
                           </label>
-                          <button
-                            className="btn btn-small btn-outline"
-                            onClick={() => setStock(m.id, left + 10)}
-                          >
+                          <button className="btn btn-small btn-outline" onClick={() => setStock(m.id, left + 10)}>
                             +10
                           </button>
                         </div>
                       ) : (
+                        // Un employé lit seulement la quantité.
                         <strong>{left} restants</strong>
                       )}
                     </div>
                     <div className="bar-track">
+                      {/* `style` fixe directement la largeur de la barre en pourcentage. */}
                       <div
                         className={"bar-fill" + (ratio < 30 ? " low" : "")}
                         style={{ width: `${ratio}%` }}
@@ -247,6 +264,7 @@ export default function Admin() {
             </p>
           </div>
 
+          {/* Statistiques de vente (gérant seulement). */}
           <div className="panel">
             <div className="panel-head">
               <h2>Statistiques</h2>

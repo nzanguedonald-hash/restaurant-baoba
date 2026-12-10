@@ -1,23 +1,43 @@
 /**
- * Confirmation.tsx — Fin de commande.
+ * Confirmation.tsx — La fin de la commande.
  *
- * La commande est créée à l’arrivée sur la page (une seule fois),
- * à partir du panier. La page affiche le récapitulatif, le temps d’attente,
- * le partage de position et le choix du canal de confirmation.
+ * La commande est créée à l’arrivée sur la page (une seule fois), à partir du panier.
+ * La page affiche ensuite :
+ * - le récapitulatif et le temps d’attente ;
+ * - le partage de position (géolocalisation) ;
+ * - le choix du canal de confirmation (e-mail ou SMS).
+ *
+ * Rappels pour une personne débutante :
+ * - `useEffect` exécute du code après l’affichage de la page.
+ * - `useRef` garde une valeur sans redessiner la page : ici, un garde-fou
+ *   pour ne pas créer deux commandes.
+ * - `navigator.geolocation` demande la position au navigateur.
  */
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { money, useStore, type Order } from "../store";
 
+/** Le composant de la page « Confirmation ». */
 export default function Confirmation() {
   const { cart, session, orders, placeOrder, updateOrder } = useStore();
+
+  // Référence de la commande affichée (null au tout début).
   const [orderId, setOrderId] = useState<string | null>(null);
+  // Canal de confirmation choisi par le client.
   const [canal, setCanal] = useState<"E-mail" | "SMS">("E-mail");
+  // Devient vrai après un clic sur « Envoyer la commande ».
   const [sent, setSent] = useState(false);
+  // État de la demande de position : au repos, en cours, réussie, en échec.
   const [geoState, setGeoState] = useState<"idle" | "loading" | "ok" | "error">("idle");
-  // placed empêche de créer deux fois la commande (React peut rejouer l’effet).
+
+  // `placed` empêche de créer deux fois la commande (React peut rejouer l’effet).
   const placed = useRef(false);
 
+  /**
+   * Au premier affichage :
+   * - si le panier contient des plats, on crée la commande ;
+   * - sinon on affiche la dernière commande du client connecté.
+   */
   useEffect(() => {
     if (placed.current) return;
     placed.current = true;
@@ -29,8 +49,9 @@ export default function Confirmation() {
       const latest = orders.find((o) => o.client === session.pseudo);
       if (latest) setOrderId(latest.id);
     }
-  }, []);
+  }, []); // Le tableau vide signifie : une seule fois, au démarrage de la page.
 
+  // La commande complète, retrouvée grâce à son identifiant.
   const order: Order | undefined = orders.find((o) => o.id === orderId);
 
   /** Demande la position au navigateur, puis l’enregistre sur la commande. */
@@ -42,12 +63,14 @@ export default function Confirmation() {
     }
     setGeoState("loading");
     navigator.geolocation.getCurrentPosition(
+      // Cas 1 : le client a accepté, on enregistre la position.
       (pos) => {
         updateOrder(order.id, {
           position: { lat: pos.coords.latitude, lon: pos.coords.longitude },
         });
         setGeoState("ok");
       },
+      // Cas 2 : refus, délai dépassé ou erreur.
       () => setGeoState("error"),
       { timeout: 10000 },
     );
@@ -68,6 +91,7 @@ export default function Confirmation() {
     );
   }
 
+  // Nombre total d’articles de la commande.
   const count = order.items.reduce((s, i) => s + i.qty, 0);
 
   return (
@@ -82,6 +106,7 @@ export default function Confirmation() {
 
       <div className="container confirmation-layout">
         <div className="card">
+          {/* Récapitulatif de la commande. */}
           <div className="success">
             <div className="success-icon">✓</div>
             <p className="order-ref">
@@ -110,11 +135,10 @@ export default function Confirmation() {
 
           <div className="divider" />
 
+          {/* Bloc 1 : partage de la position pour la livraison. */}
           <div className="confirm-block">
             <h3>Suivi de ma livraison</h3>
-            <p className="muted">
-              Partagez votre position pour permettre au livreur de vous rejoindre.
-            </p>
+            <p className="muted">Partagez votre position pour permettre au livreur de vous rejoindre.</p>
             <button className="btn btn-primary btn-block" onClick={shareLocation} disabled={geoState === "loading"}>
               {order.position ? "Ma position est partagée" : "Partager ma localisation et suivre ma livraison"}
             </button>
@@ -134,9 +158,11 @@ export default function Confirmation() {
             )}
           </div>
 
+          {/* Bloc 2 : choix du canal de confirmation. */}
           <div className="confirm-block">
             <h3>Recevoir la confirmation de ma commande</h3>
             <div className="radio-row">
+              {/* Deux boutons radio : un seul peut être choisi. */}
               <label className={"radio-card" + (canal === "E-mail" ? " checked" : "")}>
                 <input
                   type="radio"
@@ -154,15 +180,18 @@ export default function Confirmation() {
             <button
               className="btn btn-dark btn-block"
               onClick={() => {
-                updateOrder(order.id, { canal });
-                setSent(true);
+                updateOrder(order.id, { canal }); // On enregistre le canal choisi.
+                setSent(true); // Puis on affiche le message de confirmation.
               }}
             >
               Envoyer la commande
             </button>
             {sent && (
               <p className="alert alert-ok">
-                Confirmation envoyée par {canal}. <Link to={`/suivi/${order.id}`} className="inline-link">Suivre ma commande</Link>
+                Confirmation envoyée par {canal}.{" "}
+                <Link to={`/suivi/${order.id}`} className="inline-link">
+                  Suivre ma commande
+                </Link>
               </p>
             )}
           </div>
@@ -177,6 +206,7 @@ export default function Confirmation() {
           </div>
         </div>
 
+        {/* Colonne de droite : les prochaines étapes. */}
         <aside className="confirmation-aside">
           <div className="card">
             <h3>Et après ?</h3>

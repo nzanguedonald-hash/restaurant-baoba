@@ -1,12 +1,19 @@
 /**
- * store.tsx — Mémoire de l’application.
+ * store.tsx — La mémoire de l’application (l’état partagé).
  *
- * L’application n’a pas de serveur. Tout l’état vit ici :
+ * L’application n’a pas de serveur. Tout vit donc dans le navigateur :
  * session, comptes clients, commandes, réservations, panier et stock.
  * Une copie est enregistrée dans le navigateur (localStorage, clé « baobab.v1 »)
  * à chaque changement, pour retrouver les données après un rechargement.
+ *
+ * Comment lire ce fichier quand on débute :
+ * 1. En haut : les « types » (la forme des données).
+ * 2. Ensuite : les comptes du personnel et l’état vide.
+ * 3. Puis StoreProvider : les fonctions qui modifient les données.
+ * 4. En bas : `useStore()`, le raccourci utilisé par les pages.
  */
 import {
+  // createContext et useContext : créent et lisent la mémoire partagée.
   createContext,
   useCallback,
   useContext,
@@ -41,14 +48,23 @@ export type Result = { ok: boolean; error?: string };
 
 /** Une commande passée par un client. */
 export type Order = {
+  /** Référence affichée, par exemple « CMD-1042 ». */
   id: string;
+  /** Pseudo du client qui a commandé. */
   client: string;
+  /** Les plats commandés, copiés au moment de la commande. */
   items: { id: string; nom: string; prix: number; qty: number }[];
+  /** Somme en francs CFA. */
   total: number;
+  /** Étape actuelle de la commande. */
   statut: Statut;
+  /** Canal choisi pour la confirmation (e-mail ou SMS). */
   canal: Canal;
+  /** Date de la commande, au format ISO (ex. 2026-12-10T12:00:00.000Z). */
   date: string;
+  /** Temps d’attente estimé, en minutes. */
   minutes: number;
+  /** Position partagée par le client, ou null s’il ne l’a pas partagée. */
   position: { lat: number; lon: number } | null;
 };
 
@@ -57,12 +73,18 @@ export type Reservation = {
   id: string;
   client: string;
   personnes: number;
+  /** Jour réservé, au format AAAA-MM-JJ. */
   jour: string;
+  /** Heure réservée, par exemple « 19:00 ». */
   heure: string;
+  /** Date de création de la réservation (ISO). */
   createdAt: string;
 };
 
-/** Qui est connecté : un client, un membre du personnel, ou personne. */
+/**
+ * Qui est connecté : un client, un membre du personnel, ou personne (null).
+ * `type` permet de savoir lequel des deux cas s’applique.
+ */
 export type Session =
   | { type: "client"; pseudo: string; email: string }
   | { type: "admin"; nom: string; role: "Gérant" | "Employé" };
@@ -74,10 +96,10 @@ type State = {
   orders: Order[];
   reservations: Reservation[];
   cart: CartLine[];
-  stock: Record<string, number>;
+  stock: Record<string, number>; // exemple : { accra: 40, bissap: 45 }
 };
 
-/** Les actions que les pages peuvent appeler. */
+/** Les données et les actions que les pages peuvent appeler. */
 type Store = State & {
   loginClient: (email: string, pseudo: string) => Result;
   registerClient: (c: Client) => Result;
@@ -93,7 +115,7 @@ type Store = State & {
 };
 
 /**
- * Comptes du personnel, écrits dans le code (pas de base de données).
+ * Comptes du personnel, écrits directement dans le code (pas de base de données).
  * Le rôle décide des droits : le gérant modifie le stock et voit les ventes.
  */
 const ADMIN_ACCOUNTS = [
@@ -101,13 +123,17 @@ const ADMIN_ACCOUNTS = [
   { nom: "NGONO SYLVIE", identifiant: "EMPLOYE2026", role: "Employé" as const },
 ];
 
-/** Clé de sauvegarde dans le navigateur. La version (v1) permet de repartir à zéro plus tard. */
+/**
+ * Clé de sauvegarde dans le navigateur.
+ * La version « v1 » permet de repartir de zéro plus tard, sans mélanger
+ * les anciennes données avec les nouvelles.
+ */
 const KEY = "baobab.v1";
 
 /** Stock de départ de chaque plat, repris du fichier menu.ts. */
 const baseStock = () => Object.fromEntries(menu.map((m) => [m.id, m.stock]));
 
-/** État vide, utilisé au premier lancement. */
+/** État vide, utilisé au premier lancement (aucune donnée sauvegardée). */
 const EMPTY: State = {
   session: null,
   clients: [],
@@ -117,9 +143,13 @@ const EMPTY: State = {
   stock: baseStock(),
 };
 
+/** La « boîte » partagée. Elle vaut null tant que StoreProvider n’existe pas. */
 const StoreContext = createContext<Store | null>(null);
 
-/** Met un prix en forme : 3500 devient « 3 500 FCFA ». */
+/**
+ * Met un prix en forme : 3500 devient « 3 500 FCFA ».
+ * `toLocaleString("fr-FR")` ajoute les espaces des milliers.
+ */
 export function money(n: number) {
   return n.toLocaleString("fr-FR") + " FCFA";
 }
@@ -127,16 +157,17 @@ export function money(n: number) {
 /**
  * Relit la sauvegarde du navigateur.
  * Si elle est absente ou illisible, on part de l’état vide.
+ * `try / catch` évite un plantage si le texte sauvegardé est abîmé.
  */
 function loadState(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
     return {
-      ...EMPTY,
-      ...saved,
+      ...EMPTY, // On part de l’état vide…
+      ...saved, // …puis on ajoute ce qui était sauvegardé.
       // Un plat ajouté après la sauvegarde reprend son stock de base.
       stock: { ...baseStock(), ...saved.stock },
-      // Un panier qui garde un plat retiré de la carte est vidé de cette ligne.
+      // Un panier qui garde un plat retiré de la carte est nettoyé de cette ligne.
       cart: (saved.cart ?? []).filter((l: CartLine) => menu.some((m) => m.id === l.id)),
     };
   } catch {
@@ -146,10 +177,13 @@ function loadState(): State {
 
 /**
  * StoreProvider — enveloppe l’application et partage l’état avec toutes les pages.
- * Chaque valeur (session, panier, stock…) est un état React : un changement
- * redessine les pages concernées, puis la sauvegarde se fait automatiquement.
+ *
+ * Chaque valeur (session, panier, stock…) est un état React : quand elle change,
+ * les pages concernées se redessinent, puis la sauvegarde se fait automatiquement.
+ * `children` représente les pages placées à l’intérieur (voir main.tsx).
  */
 export function StoreProvider({ children }: { children: ReactNode }) {
+  // `useState(loadState)` lit la sauvegarde UNE seule fois, au démarrage.
   const [initial] = useState(loadState);
   const [session, setSession] = useState<Session | null>(initial.session);
   const [clients, setClients] = useState<Client[]>(initial.clients);
@@ -168,15 +202,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [session, clients, orders, reservations, cart, stock]);
 
-  /** Crée un compte client. Refuse un pseudo ou un e-mail déjà pris. */
+  /**
+   * Crée un compte client. Refuse un pseudo ou un e-mail déjà pris.
+   * `useCallback` garde la même fonction en mémoire : c’est une optimisation.
+   *
+   * Règle de sécurité importante : le message d’erreur reste le même
+   * dans tous les cas. On n’écrit toujours pas « ce pseudo existe déjà »
+   * ni « cet e-mail est utilisé » : cela indiquerait à un inconnu quels
+   * comptes existent sur le site.
+   */
   const registerClient = useCallback(
     (c: Client): Result => {
-      if (clients.some((x) => x.pseudo.toLowerCase() === c.pseudo.toLowerCase())) {
-        return { ok: false, error: `Le pseudo « ${c.pseudo} » existe déjà. Choisissez-en un autre.` };
+      // Pseudo déjà pris, ou e-mail déjà pris : même réponse neutre, sans indice.
+      const pseudoPris = clients.some((x) => x.pseudo.toLowerCase() === c.pseudo.toLowerCase());
+      const emailPris = clients.some((x) => x.email.toLowerCase() === c.email.toLowerCase());
+      if (pseudoPris || emailPris) {
+        return {
+          ok: false,
+          error: "Inscription impossible. Vérifiez vos informations, puis réessayez.",
+        };
       }
-      if (clients.some((x) => x.email.toLowerCase() === c.email.toLowerCase())) {
-        return { ok: false, error: "Cet e-mail est déjà utilisé par un autre compte." };
-      }
+      // `prev` est la liste actuelle : on ajoute le nouveau compte à la fin.
       setClients((prev) => [...prev, c]);
       setSession({ type: "client", pseudo: c.pseudo, email: c.email });
       return { ok: true };
@@ -187,6 +233,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   /**
    * Connexion client : l’e-mail ET le pseudo doivent correspondre
    * au même compte. Un faux pseudo est donc refusé.
+   *
+   * Le message d’échec est volontairement neutre (« Identifiants
+   * incorrects. »). Il ne dit pas si le compte existe, ni quel champ est faux.
+   * Un inconnu ne peut donc pas savoir quels comptes sont valides.
    */
   const loginClient = useCallback(
     (email: string, pseudo: string): Result => {
@@ -194,7 +244,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         (c) => c.email.toLowerCase() === email.toLowerCase() && c.pseudo.toLowerCase() === pseudo.toLowerCase(),
       );
       if (!found) {
-        return { ok: false, error: "Aucun compte ne correspond à cet e-mail et ce pseudo." };
+        return { ok: false, error: "Identifiants incorrects." };
       }
       setSession({ type: "client", pseudo: found.pseudo, email: found.email });
       return { ok: true };
@@ -202,17 +252,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [clients],
   );
 
-  /** Connexion du personnel : le nom et l’identifiant doivent correspondre. */
+  /**
+   * Connexion du personnel : le nom et l’identifiant doivent correspondre.
+   * Même règle de sécurité : le message ne dit pas si le nom existe.
+   */
   const loginAdmin = useCallback((nom: string, identifiant: string): Result => {
     const acc = ADMIN_ACCOUNTS.find(
       (a) => a.nom.toLowerCase() === nom.trim().toLowerCase() && a.identifiant === identifiant.trim(),
     );
-    if (!acc) return { ok: false, error: "Nom ou identifiant incorrect." };
+    if (!acc) return { ok: false, error: "Identifiants incorrects." };
     setSession({ type: "admin", nom: acc.nom, role: acc.role });
     return { ok: true };
   }, []);
 
-  /** Déconnexion : la session est vidée, les données restent. */
+  /** Déconnexion : la session est vidée, les autres données restent. */
   const logout = useCallback(() => setSession(null), []);
 
   /** Ajoute un plat au panier, ou augmente sa quantité de 1. */
@@ -220,8 +273,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCart((prev) => {
       const line = prev.find((l) => l.id === id);
       return line
-        ? prev.map((l) => (l.id === id ? { ...l, qty: l.qty + 1 } : l))
-        : [...prev, { id, qty: 1 }];
+        ? // Déjà au panier : on augmente seulement la quantité.
+          prev.map((l) => (l.id === id ? { ...l, qty: l.qty + 1 } : l))
+        : // Pas encore au panier : on ajoute une nouvelle ligne.
+          [...prev, { id, qty: 1 }];
     });
   }, []);
 
@@ -234,15 +289,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   /** Change le stock d’un plat. La valeur est bornée entre 0 et 999. */
   const setStock = useCallback((id: string, qty: number) => {
-    const value = Math.max(0, Math.min(999, Math.round(qty)));
+    // Math.round enlève les décimales, Math.max/Math.min limitent la valeur.
+    const value = Math.max(0, Math.min(999, Math.round(qty || 0)));
     setStockState((prev) => ({ ...prev, [id]: value }));
   }, []);
 
-  /** Stock restant d’un plat : la valeur du gérant, sinon le stock de base. */
-  const remainingStock = useCallback(
-    (item: MenuItem) => stock[item.id] ?? item.stock,
-    [stock],
-  );
+  /** Stock restant d’un plat : la valeur saisie par le gérant, sinon le stock de base. */
+  const remainingStock = useCallback((item: MenuItem) => stock[item.id] ?? item.stock, [stock]);
 
   /**
    * Enregistre la commande du panier.
@@ -253,10 +306,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const placeOrder = useCallback(
     (canal: Canal, position: Order["position"]) => {
       if (session?.type !== "client" || cart.length === 0) return null;
+
+      // On copie les plats du panier dans la commande : le prix ne change plus ensuite.
       const items = cart.map((line) => {
         const item = menu.find((m) => m.id === line.id)!;
         return { id: item.id, nom: item.nom, prix: item.prix, qty: line.qty };
       });
+
       const order: Order = {
         id: "CMD-" + String(orders.length + 1042),
         client: session.pseudo,
@@ -265,16 +321,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         statut: "Confirmée",
         canal,
         date: new Date().toISOString(),
+        // Temps d’attente simple : 15 minutes, plus 4 minutes par article.
         minutes: 15 + items.reduce((s, i) => s + i.qty, 0) * 4,
         position,
       };
-      setOrders((prev) => [order, ...prev]);
+
+      setOrders((prev) => [order, ...prev]); // La nouvelle commande est en tête.
+
+      // On retire du stock les quantités commandées, sans descendre sous 0.
       setStockState((prev) => {
         const next = { ...prev };
         for (const i of items) next[i.id] = Math.max((next[i.id] ?? 0) - i.qty, 0);
         return next;
       });
-      setCart([]);
+
+      setCart([]); // Le panier repart à zéro.
       return order;
     },
     [session, cart, orders.length],
@@ -284,7 +345,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const addReservation = useCallback(
     (r: Omit<Reservation, "id" | "createdAt" | "client">) => {
       const res: Reservation = {
-        ...r,
+        ...r, // Jour, heure et nombre de personnes.
         id: "RES-" + String(reservations.length + 301),
         client: session?.type === "client" ? session.pseudo : "Client",
         createdAt: new Date().toISOString(),
@@ -297,9 +358,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   /** Met à jour une commande : statut, canal de confirmation ou position. */
   const updateOrder = useCallback((id: string, patch: Partial<Order>) => {
+    // `patch` ne contient que les champs à changer ; `...o` garde les autres.
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...patch } : o)));
   }, []);
 
+  // On fournit les données et les actions à toutes les pages placées dedans.
   return (
     <StoreContext.Provider
       value={{
@@ -327,7 +390,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Petit raccourci pour lire l’état depuis une page. Échoue hors du StoreProvider. */
+/**
+ * Petit raccourci pour lire l’état depuis une page :
+ *   const { cart, addToCart } = useStore();
+ * Échoue avec un message clair si on l’appelle hors du StoreProvider.
+ */
 export function useStore() {
   const ctx = useContext(StoreContext);
   if (!ctx) throw new Error("useStore doit être utilisé dans StoreProvider");
